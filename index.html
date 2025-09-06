@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI进展追踪中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-accent: #f3f4f6;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .personal-intro {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .personal-intro h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 1400px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 1400px;
+                margin: 0 auto 2rem;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        .link-item:hover {
+            background: var(--bg-accent);
+            transform: translateX(5px);
+        }
+
+        .link-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .link-content {
+            flex: 1;
+        }
+
+        .link-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .link-url {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .person-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        .link-expect {
+            background: var(--bg-accent);
+            border-radius: 0.4rem;
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            border-left: 2px solid var(--accent-color);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        .link-expect strong {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-color);
+        }
+
+        .status-indicator.loading {
+            background: var(--warning-color);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .status-indicator.error {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: white;
+            opacity: 0.8;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .card {
+                padding: 1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: auto;
+            }
+
+            .stats {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>AI进展追踪中心</h1>
+            <p>汇聚AI领域最新动态，排除噪音，专注核心进展</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="搜索链接、标题或内容..." id="searchInput">
+            </div>
+            <button class="refresh-btn" id="refreshBtn">
+                <span id="refreshText">刷新内容</span>
+            </button>
+        </div>
+
+
+        <div class="grid" id="contentGrid">
+            <!-- 起点 -->
+            <div class="card" data-category="起点">
+                <div class="card-header">
+                    <div class="card-icon">起</div>
+                    <div class="card-title">起点</div>
+                </div>
+                <div class="card-description">AI领域的核心观察者和评论家</div>
+                
+                <a href="https://simonwillison.net/tags/ai/" class="link-item" target="_blank" data-source="simon">
+                    <div class="link-icon">📝</div>
+                    <div class="link-content">
+                        <div class="link-title">Simon Willison's Blog</div>
+                        <div class="link-url">simonwillison.net/tags/ai/</div>
+                        <div class="person-description">Django和Datasette的创建者，AI领域最优秀的技术观察者</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI能力前沿评论、应用层用例、安全问题和伦理讨论
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-simon"></div>
+                </a>
+                
+                <a href="https://www.youtube.com/@AndrejKarpathy" class="link-item" target="_blank" data-source="karpathy">
+                    <div class="link-icon">🎥</div>
+                    <div class="link-content">
+                        <div class="link-title">Andrej Karpathy</div>
+                        <div class="link-url">YouTube & Twitter</div>
+                        <div class="person-description">特斯拉AI总监，OpenAI创始成员，LLM内部机制的最佳解释者</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI能力前沿评论、AI内部机制的可理解解释、AI影响的文化观察
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-karpathy"></div>
+                </a>
+                
+                <a href="https://every.to/chain-of-thought?sort=newest" class="link-item" target="_blank" data-source="every">
+                    <div class="link-icon">💭</div>
+                    <div class="link-content">
+                        <div class="link-title">Every's Chain of Thought</div>
+                        <div class="link-url">every.to/chain-of-thought</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI在工作中的实际应用、模型能力的感觉检查（超越基准数字）
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-every"></div>
+                </a>
+            </div>
+
+            <!-- 主流AI公司 -->
+            <div class="card" data-category="主流AI公司">
+                <div class="card-header">
+                    <div class="card-icon">🏢</div>
+                    <div class="card-title">主流AI公司</div>
+                </div>
+                <div class="card-description">大型AI公司的官方公告和博客</div>
+                
+                <a href="https://openai.com/zh-Hans-CN/news/" class="link-item" target="_blank" data-source="openai">
+                    <div class="link-icon">🤖</div>
+                    <div class="link-content">
+                        <div class="link-title">OpenAI</div>
+                        <div class="link-url">openai.com/news</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>官方公告博客、工程博客和指南、系统/模型卡片、研究论文
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-openai"></div>
+                </a>
+                
+                <a href="https://deepmind.google/" class="link-item" target="_blank" data-source="deepmind">
+                    <div class="link-icon">🧠</div>
+                    <div class="link-content">
+                        <div class="link-title">Google DeepMind</div>
+                        <div class="link-url">deepmind.google</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>官方公告博客、工程博客和指南、系统/模型卡片、研究论文
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-deepmind"></div>
+                </a>
+                
+                <a href="https://www.anthropic.com/news" class="link-item" target="_blank" data-source="anthropic">
+                    <div class="link-icon">🔬</div>
+                    <div class="link-content">
+                        <div class="link-title">Anthropic</div>
+                        <div class="link-url">anthropic.com/news</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>官方公告博客、工程博客和指南、系统/模型卡片、研究论文
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-anthropic"></div>
+                </a>
+                
+                <a href="https://huggingface.co/organizations/deepseek-ai/activity/all" class="link-item" target="_blank" data-source="deepseek">
+                    <div class="link-icon">🔍</div>
+                    <div class="link-content">
+                        <div class="link-title">DeepSeek</div>
+                        <div class="link-url">huggingface.co/deepseek-ai</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>官方公告博客、工程博客和指南、系统/模型卡片、研究论文
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-deepseek"></div>
+                </a>
+                
+                <a href="https://ai.meta.com/blog/" class="link-item" target="_blank" data-source="meta">
+                    <div class="link-icon">📘</div>
+                    <div class="link-content">
+                        <div class="link-title">Meta AI</div>
+                        <div class="link-url">ai.meta.com/blog</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>官方公告博客、工程博客和指南、系统/模型卡片、研究论文
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-meta"></div>
+                </a>
+                
+                <a href="https://x.ai/news" class="link-item" target="_blank" data-source="xai">
+                    <div class="link-icon">⚡</div>
+                    <div class="link-content">
+                        <div class="link-title">xAI</div>
+                        <div class="link-url">x.ai/news</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>官方公告博客、工程博客和指南、系统/模型卡片、研究论文
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-xai"></div>
+                </a>
+            </div>
+
+            <!-- 高价值人士 -->
+            <div class="card" data-category="高价值人士">
+                <div class="card-header">
+                    <div class="card-icon">👥</div>
+                    <div class="card-title">高价值人士</div>
+                </div>
+                <div class="card-description">AI领域的深度思考者和实践者</div>
+                
+                <a href="https://hamel.dev/" class="link-item" target="_blank" data-source="hamel">
+                    <div class="link-icon">📊</div>
+                    <div class="link-content">
+                        <div class="link-title">Hamel Husain</div>
+                        <div class="link-url">hamel.dev</div>
+                        <div class="person-description">机器学习工程师，专注于AI系统评估和持续改进</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI系统评估和持续改进的优秀文章、构建AI工具时使用库的笔记
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-hamel"></div>
+                </a>
+                
+                <a href="https://www.sh-reya.com/" class="link-item" target="_blank" data-source="shreya">
+                    <div class="link-icon">🔬</div>
+                    <div class="link-content">
+                        <div class="link-title">Shreya Shankar</div>
+                        <div class="link-url">sh-reya.com</div>
+                        <div class="person-description">UC Berkeley研究员，专注于AI工程和系统评估</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI系统评估和持续改进的优秀文章、实地笔记、思考和实验
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-shreya"></div>
+                </a>
+                
+                <a href="https://jxnl.co/" class="link-item" target="_blank" data-source="jason">
+                    <div class="link-icon">🔗</div>
+                    <div class="link-content">
+                        <div class="link-title">Jason Liu</div>
+                        <div class="link-url">jxnl.co</div>
+                        <div class="person-description">独立顾问，Instructor库创建者，RAG和AI系统专家</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>RAG、评估和持续改进AI系统的详细文章、AI咨询指南
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-jason"></div>
+                </a>
+                
+                <a href="https://eugeneyan.com/" class="link-item" target="_blank" data-source="eugene">
+                    <div class="link-icon">📈</div>
+                    <div class="link-content">
+                        <div class="link-title">Eugene Yan</div>
+                        <div class="link-url">eugeneyan.com</div>
+                        <div class="person-description">亚马逊首席应用科学家，专注于推荐系统和LLM系统</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>LLM的详细文章、ML/语言模型基础和数学、副项目和原型
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-eugene"></div>
+                </a>
+                
+                <a href="https://applied-llms.org/" class="link-item" target="_blank" data-source="applied">
+                    <div class="link-icon">📚</div>
+                    <div class="link-content">
+                        <div class="link-title">Applied LLMs</div>
+                        <div class="link-url">applied-llms.org</div>
+                        <div class="person-description">LLM应用实践者的经验总结</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>LLM应用实践者的经验总结，包括上述所有实践者
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-applied"></div>
+                </a>
+                
+                <a href="https://huyenchip.com/" class="link-item" target="_blank" data-source="chip">
+                    <div class="link-icon">⚙️</div>
+                    <div class="link-content">
+                        <div class="link-title">Chip Huyen</div>
+                        <div class="link-url">huyenchip.com</div>
+                        <div class="person-description">ML工程师，《AI工程》作者，专注于生产环境AI系统</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>生产环境AI系统构建的评论和建议、AI工程和ML系统的高度详细工程博客文章
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-chip"></div>
+                </a>
+            </div>
+
+            <!-- 新闻与媒体 -->
+            <div class="card" data-category="新闻与媒体">
+                <div class="card-header">
+                    <div class="card-icon">📰</div>
+                    <div class="card-title">新闻与媒体</div>
+                </div>
+                <div class="card-description">AI新闻和深度分析</div>
+                
+                <a href="https://x.com/swyx" class="link-item" target="_blank" data-source="swyx">
+                    <div class="link-icon">🐦</div>
+                    <div class="link-content">
+                        <div class="link-title">Shawn Wang (swyx)</div>
+                        <div class="link-url">Twitter & smol.ai</div>
+                        <div class="person-description">AI工程学科推广者，Latent Space通讯作者</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>行业趋势整理、AI新闻汇总和总结
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-swyx"></div>
+                </a>
+                
+                <a href="https://www.dwarkesh.com/" class="link-item" target="_blank" data-source="dwarkesh">
+                    <div class="link-icon">🎙️</div>
+                    <div class="link-content">
+                        <div class="link-title">Dwarkesh Patel</div>
+                        <div class="link-url">dwarkesh.com</div>
+                        <div class="person-description">播客主持人，深度采访AI领域重要人物</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>深度采访AI领域重要人物，问题研究充分，废话很少
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-dwarkesh"></div>
+                </a>
+                
+                <a href="https://www.lesswrong.com/w/ai?sortedBy=magic" class="link-item" target="_blank" data-source="lesswrong">
+                    <div class="link-icon">🤔</div>
+                    <div class="link-content">
+                        <div class="link-title">LessWrong</div>
+                        <div class="link-url">lesswrong.com</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI对齐、治理和安全讨论，通常非常技术性
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-lesswrong"></div>
+                </a>
+                
+                <a href="https://www.alignmentforum.org/" class="link-item" target="_blank" data-source="alignment">
+                    <div class="link-icon">🎯</div>
+                    <div class="link-content">
+                        <div class="link-title">AI Alignment Forum</div>
+                        <div class="link-url">alignmentforum.org</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>AI对齐、治理和安全讨论，通常非常技术性
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-alignment"></div>
+                </a>
+                
+                <a href="https://gwern.net/" class="link-item" target="_blank" data-source="gwern">
+                    <div class="link-icon">📖</div>
+                    <div class="link-content">
+                        <div class="link-title">Gwern</div>
+                        <div class="link-url">gwern.net</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>关于AI的百科全书式写作，最早预见LLM扩展的人之一
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-gwern"></div>
+                </a>
+            </div>
+
+            <!-- 小实验室 -->
+            <div class="card" data-category="小实验室">
+                <div class="card-header">
+                    <div class="card-icon">🔬</div>
+                    <div class="card-title">小实验室</div>
+                </div>
+                <div class="card-description">创新AI研究实验室</div>
+                
+                <a href="https://nousresearch.com/blog/" class="link-item" target="_blank" data-source="nous">
+                    <div class="link-icon">🔬</div>
+                    <div class="link-content">
+                        <div class="link-title">Nous Research</div>
+                        <div class="link-url">nousresearch.com/blog</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>开源研究、技术深度分析、训练过程细节、行业观察
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-nous"></div>
+                </a>
+                
+                <a href="https://allenai.org/blog/olmo2-32B" class="link-item" target="_blank" data-source="allen">
+                    <div class="link-icon">🎓</div>
+                    <div class="link-content">
+                        <div class="link-title">Allen AI</div>
+                        <div class="link-url">allenai.org/blog</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>开源研究、技术深度分析、训练过程细节、行业观察
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-allen"></div>
+                </a>
+                
+                <a href="https://www.primeintellect.ai/" class="link-item" target="_blank" data-source="prime">
+                    <div class="link-icon">💎</div>
+                    <div class="link-content">
+                        <div class="link-title">Prime Intellect</div>
+                        <div class="link-url">primeintellect.ai</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>开源研究、技术深度分析、训练过程细节、行业观察
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-prime"></div>
+                </a>
+                
+                <a href="https://pleias.fr/blog" class="link-item" target="_blank" data-source="pleias">
+                    <div class="link-icon">🇫🇷</div>
+                    <div class="link-content">
+                        <div class="link-title">Pleias</div>
+                        <div class="link-url">pleias.fr/blog</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>训练过程细节的优秀文章、行业走向的观察和观点
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-pleias"></div>
+                </a>
+                
+                <a href="https://cohere.com/blog" class="link-item" target="_blank" data-source="cohere">
+                    <div class="link-icon">🤝</div>
+                    <div class="link-content">
+                        <div class="link-title">Cohere</div>
+                        <div class="link-url">cohere.com/blog</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>开源研究、技术深度分析、训练过程细节、行业观察
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-cohere"></div>
+                </a>
+                
+                <a href="https://www.goodfire.ai/blog" class="link-item" target="_blank" data-source="goodfire">
+                    <div class="link-icon">🔥</div>
+                    <div class="link-content">
+                        <div class="link-title">Goodfire</div>
+                        <div class="link-url">goodfire.ai/blog</div>
+                        <div class="link-expect">
+                            <strong>期望内容：</strong>开源研究、技术深度分析、训练过程细节、行业观察
+                        </div>
+                    </div>
+                    <div class="status-indicator" id="status-goodfire"></div>
+                </a>
+            </div>
+        </div>
+
+        <div class="loading" id="loadingIndicator" style="display: none;">
+            <div class="spinner"></div>
+            <p>正在获取最新内容...</p>
+        </div>
+
+        <footer class="footer">
+            <p>AI进展追踪中心 - 保持对AI发展的敏感度</p>
+            <p>最后更新: <span id="lastUpdate"></span></p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalLinks">0</span>
+                    <span class="stat-label">总链接数</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="updatedLinks">0</span>
+                    <span class="stat-label">已更新</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="errorLinks">0</span>
+                    <span class="stat-label">更新失败</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+
+        let stats = {
+            total: 0,
+            updated: 0,
+            errors: 0
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLastUpdateTime();
+            countLinks();
+            setupEventListeners();
+        });
+
+        function updateLastUpdateTime() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString('zh-CN');
+        }
+
+        function countLinks() {
+            const links = document.querySelectorAll('.link-item');
+            stats.total = links.length;
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('totalLinks').textContent = stats.total;
+            document.getElementById('updatedLinks').textContent = stats.updated;
+            document.getElementById('errorLinks').textContent = stats.errors;
+        }
+
+        function setupEventListeners() {
+            // 搜索功能
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                filterContent(query);
+            });
+
+            // 刷新按钮
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.addEventListener('click', function() {
+                refreshContent();
+            });
+        }
+
+        function filterContent(query) {
+            const cards = document.querySelectorAll('.card');
+            const linkItems = document.querySelectorAll('.link-item');
+
+            if (query === '') {
+                cards.forEach(card => card.style.display = 'block');
+                linkItems.forEach(item => item.style.display = 'flex');
+                return;
+            }
+
+            cards.forEach(card => {
+                const category = card.dataset.category.toLowerCase();
+                const matches = category.includes(query);
+                card.style.display = matches ? 'block' : 'none';
+            });
+
+            linkItems.forEach(item => {
+                const title = item.querySelector('.link-title').textContent.toLowerCase();
+                const url = item.querySelector('.link-url').textContent.toLowerCase();
+                const matches = title.includes(query) || url.includes(query);
+                item.style.display = matches ? 'flex' : 'none';
+            });
+        }
+
+        function refreshContent() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const refreshText = document.getElementById('refreshText');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            refreshBtn.disabled = true;
+            refreshText.textContent = '刷新中...';
+            loadingIndicator.style.display = 'block';
+
+            // 重置状态指示器
+            document.querySelectorAll('.status-indicator').forEach(indicator => {
+                indicator.className = 'status-indicator loading';
+            });
+
+            // 模拟API调用
+            setTimeout(() => {
+                refreshBtn.disabled = false;
+                refreshText.textContent = '刷新内容';
+                loadingIndicator.style.display = 'none';
+            }, 3000);
+        }
+
+
+        // 添加键盘导航支持
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                document.body.classList.add('keyboard-navigation');
+            }
+        });
+
+        document.addEventListener('mousedown', function() {
+            document.body.classList.remove('keyboard-navigation');
+        });
+
+        // 添加平滑滚动效果
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
